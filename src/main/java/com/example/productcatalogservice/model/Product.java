@@ -1,13 +1,10 @@
 package com.example.productcatalogservice.model;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.math.BigDecimal;
 
 @Getter
 @Setter
@@ -15,8 +12,7 @@ import java.math.BigDecimal;
 public class Product extends BaseEntity {
 
     private String name;
-    @Column(precision = 19,scale=3)
-    private BigDecimal price;
+    private double price;
     private String Description;
     private String imageUrl;
     @ManyToOne
