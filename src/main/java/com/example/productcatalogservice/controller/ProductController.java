@@ -4,6 +4,8 @@ import com.example.productcatalogservice.dto.CategoryDto;
 import com.example.productcatalogservice.dto.ProductDto;
 import com.example.productcatalogservice.model.Product;
 import com.example.productcatalogservice.service.IProductService;
+import com.example.productcatalogservice.service.PitchService;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,10 +21,14 @@ public class ProductController {
 
 
     private IProductService productService;
+    private final PitchService pitchService;
+    private final IProductService supplierService;
 
 
-    public ProductController (IProductService productService) {
+    public ProductController (IProductService productService, PitchService pitchService,@Qualifier("dummyProductService") IProductService supplierService) {
         this.productService=productService;
+        this.pitchService = pitchService;
+        this.supplierService = supplierService;
     }
 
     List<Product> getProducts(){
@@ -31,7 +37,8 @@ public class ProductController {
 
     @GetMapping("/{id}")
     ResponseEntity<ProductDto> getProductById(@PathVariable("id") Long id){
-        Product product=productService.getProductById(id);
+//        Product product=productService.getProductById(id);
+        Product product=supplierService.getProductById(id);
 
         return new ResponseEntity<>(from(product), HttpStatus.OK);
     }

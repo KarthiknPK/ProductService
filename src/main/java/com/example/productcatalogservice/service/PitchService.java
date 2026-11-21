@@ -34,6 +34,10 @@ public class PitchService {
 
 
     public String generatePitch(Product product) {
+        if (apiKey.isBlank()) {
+            return fallbackPitch(product);
+        }
+
         try{
             HttpHeaders headers = new HttpHeaders();
             headers.setBearerAuth(apiKey);
@@ -55,9 +59,13 @@ public class PitchService {
         }
         catch (Exception e) {
             System.out.println(e.getMessage());
-            return "New arrival: " + product.getName() +
-                    " for just $" + product.getPrice() + ". Check it out!";
+            return fallbackPitch(product);
         }
+    }
+
+    private String fallbackPitch(Product product) {
+        return "New arrival: " + product.getName() +
+                " for just $" + product.getPrice() + ". Check it out!";
     }
 
     private String buildPrompt(Product product) {
@@ -77,6 +85,5 @@ public class PitchService {
                 product.getPrice(), product.getDescription());
     }
 }
-
 
 
