@@ -1,21 +1,21 @@
 package com.example.productcatalogservice.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
 @Entity
+@Table(indexes = @Index(name = "product_name",columnList = "name"))
 public class Product extends BaseEntity {
 
     private String name;
     private double price;
-    private String Description;
+    @Column(columnDefinition = "TEXT")
+    private String description;
     private String imageUrl;
-    @ManyToOne
+    @ManyToOne(cascade= CascadeType.ALL)
     @JoinColumn(name="category_id")
     private Category category;
 

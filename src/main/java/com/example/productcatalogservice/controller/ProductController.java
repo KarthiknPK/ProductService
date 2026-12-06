@@ -5,13 +5,11 @@ import com.example.productcatalogservice.dto.ProductDto;
 import com.example.productcatalogservice.model.Product;
 import com.example.productcatalogservice.service.IProductService;
 import com.example.productcatalogservice.service.PitchService;
+import com.example.productcatalogservice.service.ProductImportService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -20,15 +18,19 @@ import java.util.List;
 public class ProductController {
 
 
-    private IProductService productService;
+    private IProductService storageService;
     private final PitchService pitchService;
     private final IProductService supplierService;
+    private final ProductImportService productImportService;
 
 
-    public ProductController (IProductService productService, PitchService pitchService,@Qualifier("dummyProductService") IProductService supplierService) {
-        this.productService=productService;
+    public ProductController (IProductService productService, PitchService pitchService,
+                              @Qualifier("dummyProductService") IProductService supplierService,
+                              ProductImportService productImportService) {
+        this.storageService=productService;
         this.pitchService = pitchService;
         this.supplierService = supplierService;
+        this.productImportService = productImportService;
     }
 
     List<Product> getProducts(){
@@ -37,8 +39,8 @@ public class ProductController {
 
     @GetMapping("/{id}")
     ResponseEntity<ProductDto> getProductById(@PathVariable("id") Long id){
-//        Product product=productService.getProductById(id);
-        Product product=supplierService.getProductById(id);
+        Product product=storageService.getProductById(id);
+//        Product product=supplierService.getProductById(id);
 
         return new ResponseEntity<>(from(product), HttpStatus.OK);
     }
@@ -54,6 +56,24 @@ public class ProductController {
         categoryDto.setDescription(product.getCategory().getDescription());
         productDto.setCategory(categoryDto);
         return productDto;
+    }
+
+    @PostMapping
+    ResponseEntity<ProductDto> createProduct(@RequestBody ProductDto productDto){
+        Product product=storageService.createProduct(productDto);
+        return new ResponseEntity<>(from(product),HttpStatus.CREATED);
+    }
+
+    @PostMapping("/import")
+    ResponseEntity<Integer> importProducts(){
+        int imported = productImportService.importProducts();
+        return new ResponseEntity<>(imported, HttpStatus.OK);
+    }
+    @DeleteMapping("{id}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id){
+        boolean isDeleted=storageService.deleteProductById(id);
+        if(isDeleted)return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
 }

@@ -1,6 +1,8 @@
 package com.example.productcatalogservice.model;
 
 import com.example.productcatalogservice.model.enums.State;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -19,5 +21,6 @@ public abstract class BaseEntity {
     private Long id;
     private Date createdAt;
     private Date lastUpdatedAt;
+    @Enumerated(EnumType.STRING)
     private State state;
 }
